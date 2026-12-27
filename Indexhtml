@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SimbaFeed — Destine Empire (@destine11tz)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07070a;
+      --surface: #111117;
+      --surface-2: #181822;
+      --border: rgba(212, 175, 55, 0.22);
+      --red: #DC2626;
+      --red-dark: #991B1B;
+      --gold: #D4AF37;
+      --gold-soft: #F3D98B;
+      --text: #F8FAFC;
+      --muted: #A1A1AA;
+      --ok: #22C55E;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding-bottom: 84px;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(220, 38, 38, 0.20), transparent 42%),
+        radial-gradient(circle at 92% 10%, rgba(212, 175, 55, 0.14), transparent 40%),
+        var(--bg);
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      background: rgba(7, 7, 10, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--red), var(--gold));
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-title span { color: var(--gold); }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #86EFAC;
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .chip-btn.gold {
+      border-color: rgba(212, 175, 55, 0.55);
+      color: var(--gold-soft);
+      background: rgba(212, 175, 55, 0.12);
+    }
+
+    /* Screens */
+    .screen { display: none; padding: 14px; }
+    .screen.active { display: block; }
+
+    /* Search & Filters */
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      outline: none;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    /* Main Player */
+    .player-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    .player-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background:
+        radial-gradient(circle at 25% 25%, rgba(220, 38, 38, 0.45), transparent 55%),
+        radial-gradient(circle at 80% 75%, rgba(212, 175, 55, 0.32), transparent 55%),
+        #0c0c11;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    .player-stage video,
+    .player-stage img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.72;
+    }
+
+    .stage-overlay {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(to top, rgba(7,7,10,0.94), rgba(7,7,10,0.25));
+      margin: -14px;
+      padding: 14px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--gold-soft);
+    }
+
+    .badge.red {
+      background: rgba(220, 38, 38, 0.22);
+      border-color: rgba(220, 38, 38, 0.6);
+      color: #FCA5A5;
+    }
+
+    .player-title {
+      font-size: 16px;
+      font-weight: 900;
+      margin: 0 0 4px;
+    }
+
+    .player-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .player-controls {
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-red {
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      color: #fff;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #B68D1E);
+      color: #111;
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    /* Feed List */
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 14px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--gold-soft);
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .video-item {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 11px;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 9px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .video-item.active {
+      border-color: var(--gold);
+      background: var(--surface-2);
+    }
+
+    .thumb {
+      aspect-ratio: 16 / 10;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(220,38,38,0.45), rgba(212,175,55,0.28));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 11px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .v-title { font-size: 13px; font-weight: 800; margin: 0 0 4px; line-height: 1.25; }
+    .v-sub { font-size: 11px; color: var(--muted); }
+    .v-stats { font-size: 11px; color: var(--gold-soft); margin-top: 5px; font-weight: 700; }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 11px;
+    }
+
+    .kpi small { display: block; font-size: 10px; color: var(--muted); }
+    .kpi strong { font-size: 15px; font-weight: 900; color: var(--gold-soft); }
+
+    .munge-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-soft);
+      margin-bottom: 5px;
+    }
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .tx-list { display: flex; flex-direction: column; gap: 8px; }
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: #181822;
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.55);
+      display: none;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    /* Fixed 4-tab Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      height: 68px;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: rgba(10, 10, 14, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-item {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--gold-soft);
+    }
+
+    .nav-item.active .nav-icon {
+      background: linear-gradient(135deg, var(--red), var(--gold));
+      color: #111;
+    }
+
+    .nav-icon {
+      width: 34px;
+      height: 26px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">SF</div>
+        <div style="min-width:0;">
+          <div class="brand-title">Simba<span>Feed</span></div>
+          <div class="brand-sub">Destine Empire • @destine11tz</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="lowDataBtn" class="chip-btn active" onclick="toggleLowData()" title="Hali ya Bando Dogo">
+          <span>⚡</span><span id="lowDataText">Low-Data</span>
+        </button>
+        <button class="chip-btn gold" onclick="refreshApp()" title="Sasisha">
+          <span>↻</span><span>Sasisha</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- 1. MWANZO (Kitovu cha Video) -->
+    <section id="screen-home" class="screen active">
+      <div class="search-box">
+        <span>🔎</span>
+        <input id="searchInput" type="search" placeholder="Tafuta muziki, bookings, au The Golden Cake..." oninput="renderFeed()" />
+      </div>
+
+      <div class="filters" id="filterBar">
+        <button class="filter-pill active" data-cat="Zote" onclick="setCategory('Zote')">Zote</button>
+        <button class="filter-pill" data-cat="Muziki" onclick="setCategory('Muziki')">Muziki</button>
+        <button class="filter-pill" data-cat="Bookings" onclick="setCategory('Bookings')">Bookings</button>
+        <button class="filter-pill" data-cat="The Golden Cake" onclick="setCategory('The Golden Cake')">The Golden Cake</button>
+      </div>
+
+      <div class="player-card" id="playerCard"></div>
+
+      <div class="section-title">
+        <span>Klipu za SimbaFeed</span>
+        <span id="feedCount" style="color:var(--muted);font-size:11px;">0</span>
+      </div>
+      <div class="video-grid" id="videoGrid"></div>
+    </section>
+
+    <!-- 2. KOPO (Munge & Ada ya Mkurugenzi) -->
+    <section id="screen-kopo" class="screen">
+      <div class="card">
+        <div class="badge-row">
+          <span class="badge">KOPO LA SIMBAFEED</span>
+          <span class="badge red">ADA YA JUKWAA: 20%</span>
+        </div>
+        <h2 style="margin:6px 0 2px;font-size:22px;font-weight:900;">TZS <span id="kopoBalance">0</span></h2>
+        <div class="player-meta">Salio la majaribio la Kopo (linahifadhiwa kwenye simu yako).</div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <small>Ulichopata Mkurugenzi (20%)</small>
+            <strong id="directorFeeTotal">TZS 0</strong>
+          </div>
+          <div class="kpi">
+            <small>Kilichobaki kwa @destine11tz (80%)</small>
+            <strong id="creatorNetTotal">TZS 0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Munge wa Moja kwa Moja</div>
+        <div class="player-meta">Chagua kiasi cha kumunga @destine11tz kwenye klipu iliyochaguliwa:</div>
+        <div class="munge-row">
+          <button class="btn btn-gold" onclick="sendMunge(10)">10</button>
+          <button class="btn btn-gold" onclick="sendMunge(30)">30</button>
+          <button class="btn btn-gold" onclick="sendMunge(50)">50</button>
+          <button class="btn btn-red" onclick="sendMunge(100)">100</button>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <input id="topupInput" type="number" min="100" step="100" placeholder="Jaza Kopo (mf. 1000)" style="flex:1;background:var(--bg);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:10px;color:#fff;" />
+          <button class="btn btn-ghost" onclick="topUpKopo()">Jaza</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Historia ya Miamala</div>
+        <div class="tx-list" id="txList"></div>
+      </div>
+    </section>
+
+    <!-- 3. PAKIA (Studio ya Kupakia) -->
+    <section id="screen-pakia" class="screen">
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Studio ya Kupakia — SimbaFeed</div>
+        <form onsubmit="addVideo(event)">
+          <div class="field">
+            <label>Kichwa cha Video / Klipu</label>
+            <input id="vTitle" type="text" required placeholder="Mf. Prince of East Africa — Live Session" />
+          </div>
+          <div class="field">
+            <label>Kundi / Sehemu</label>
+            <select id="vCat">
+              <option value="Muziki">Muziki</option>
+              <option value="Bookings">Bookings</option>
+              <option value="The Golden Cake">The Golden Cake</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Muda (mf. 02:15)</label>
+            <input id="vDuration" type="text" value="01:45" />
+          </div>
+          <div class="field">
+            <label>Link ya Video (.mp4) au Picha (hiari — Low-Data ikiwashwa haipakii mzito)</label>
+            <input id="vUrl" type="url" placeholder="https://..." />
+          </div>
+          <div class="field">
+            <label>Maelezo Fupi</label>
+            <textarea id="vDesc" rows="2" placeholder="Andika ujumbe wa mashabiki au wateja..."></textarea>
+          </div>
+          <button class="btn btn-red" style="width:100%;" type="submit">Hifadhi Kwenye SimbaFeed</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4. WASIFU & DIRECT DESK -->
+    <section id="screen-wasifu" class="screen">
+      <div class="card">
+        <div class="badge-row">
+          <span class="badge">PRINCE OF EAST AFRICA</span>
+          <span class="badge red">DESTINE EMPIRE</span>
+        </div>
+        <h2 style="margin:6px 0 2px;font-size:20px;font-weight:900;">@destine11tz</h2>
+        <div class="player-meta">Dar es Salaam, Tanzania • Kitovu cha muziki, bookings, matangazo na The Golden Cake.</div>
+        <div class="kpi-grid">
+          <div class="kpi"><small>Jumla ya Klipu</small><strong id="statVideos">0</strong></div>
+          <div class="kpi"><small>Jumla ya Munge</small><strong id="statMunge">TZS 0</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Bookings & Direct Desk</div>
+        <form onsubmit="submitBooking(event)">
+          <div class="field">
+            <label>Aina ya Huduma</label>
+            <select id="bType">
+              <option value="Show / Performance">Show / Performance</option>
+              <option value="Interview">Interview</option>
+              <option value="Tangazo la Moja kwa Moja">Tangazo la Moja kwa Moja</option>
+              <option value="Oda ya The Golden Cake">Oda ya The Golden Cake</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Jina la Mteja / Chapa</label>
+            <input id="bName" type="text" required placeholder="Mf. Golden Lounge / Mteja" />
+          </div>
+          <div class="field">
+            <label>Maelezo / Tarehe / Simu</label>
+            <textarea id="bNote" rows="2" required placeholder="Weka tarehe, eneo au oda ya keki..."></textarea>
+          </div>
+          <button class="btn btn-gold" style="width:100%;" type="submit">Tuma Ombi la Booking / Oda</button>
+        </form>
+        <div class="tx-list" id="bookingList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+        <span class="nav-icon">⌂</span>
+        <span>Mwanzo</span>
+      </button>
+      <button class="nav-item" data-tab="kopo" onclick="switchTab('kopo')">
+        <span class="nav-icon">◈</span>
+        <span>Kopo</span>
+      </button>
+      <button class="nav-item" data-tab="pakia" onclick="switchTab('pakia')">
+        <span class="nav-icon">+</span>
+        <span>Pakia</span>
+      </button>
+      <button class="nav-item" data-tab="wasifu" onclick="switchTab('wasifu')">
+        <span class="nav-icon">◉</span>
+        <span>Wasifu</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'simbafeed_destine_v1';
+    const PLATFORM_FEE_RATE = 0.20; // 20% inabaki kwa Mkurugenzi
+
+    const DEFAULT_DATA = {
+      lowData: true,
+      category: 'Zote',
+      activeVideoId: 'v1',
+      balance: 2000,
+      directorFeeTotal: 0,
+      creatorNetTotal: 0,
+      videos: [
+        {
+          id: 'v1',
+          title: 'SimbaFeed Anthem — Prince of East Africa',
+          category: 'Muziki',
+          duration: '02:48',
+          url: '',
+          desc: 'Sauti ya mamlaka chini ya Destine Empire. Hali ya Low-Data inaokoa bando la mtaa.',
+          views: 1420,
+          mungeTotal: 180
+        },
+        {
+          id: 'v2',
+          title: 'Booking Desk: Shows, Interviews & Brand Spots',
+          category: 'Bookings',
+          duration: '01:30',
+          url: '',
+          desc: 'Wasiliana moja kwa moja kwa matukio, matangazo ya biashara, na ushirikiano.',
+          views: 690,
+          mungeTotal: 90
+        },
+        {
+          id: 'v3',
+          title: 'The Golden Cake — Signature Celebration Drop',
+          category: 'The Golden Cake',
+          duration: '01:12',
+          url: '',
+          desc: 'Oda za keki za sherehe na hafla Dar es Salaam kupitia Direct Desk.',
+          views: 980,
+          mungeTotal: 120
+        }
+      ],
+      transactions: [
+        { label: 'Salio la kuanzia Kopo', amount: 2000, type: 'in' }
+      ],
+      bookings: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        return { ...structuredClone(DEFAULT_DATA), ...JSON.parse(raw) };
+      } catch (e) {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Imeshindwa kuhifadhi kwenye simu.');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+      renderAll();
+    }
+
+    function setCategory(cat) {
+      state.category = cat;
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.toggle('active', p.dataset.cat === cat));
+      saveState();
+      renderFeed();
+    }
+
+    function toggleLowData() {
+      state.lowData = !state.lowData;
+      saveState();
+      renderLowDataBtn();
+      renderPlayer();
+      showToast(state.lowData ? 'Low-Data Mode imewashwa (bando linahifadhiwa).' : 'Hali kamili ya media imewashwa.');
+    }
+
+    function renderLowDataBtn() {
+      const btn = document.getElementById('lowDataBtn');
+      const txt = document.getElementById('lowDataText');
+      btn.classList.toggle('active', state.lowData);
+      txt.textContent = state.lowData ? 'Low-Data' : 'Full';
+    }
+
+    function selectVideo(id) {
+      state.activeVideoId = id;
+      const vid = state.videos.find(v => v.id === id);
+      if (vid) vid.views = (vid.views || 0) + 1;
+      saveState();
+      renderFeed();
+    }
+
+    function getActiveVideo() {
+      return state.videos.find(v => v.id === state.activeVideoId) || state.videos[0] || null;
+    }
+
+    function renderPlayer() {
+      const vid = getActiveVideo();
+      const card = document.getElementById('playerCard');
+      if (!vid) {
+        card.innerHTML = '<div style="padding:18px;color:var(--muted);">Hakuna klipu bado. Nenda Pakia.</div>';
+        return;
+      }
+
+      const canLoadMedia = !state.lowData && vid.url && /^https?:\/\//i.test(vid.url);
+      const isVideo = canLoadMedia && /\.(mp4|webm|ogg)(\?.*)?$/i.test(vid.url);
+      const mediaHtml = isVideo
+        ? `<video src="${escapeAttr(vid.url)}" controls playsinline preload="metadata"></video>`
+        : (canLoadMedia ? `<img src="${escapeAttr(vid.url)}" alt="${escapeAttr(vid.title)}" />` : '');
+
+      card.innerHTML = `
+        <div class="player-stage">
+          ${mediaHtml}
+          <div class="stage-overlay">
+            <div class="badge-row">
+              <span class="badge">${escapeHtml(vid.category)}</span>
+              <span class="badge red">${state.lowData ? 'Bando Dogo (~0.4MB)' : 'Media Kamili'}</span>
+              <span class="badge">${escapeHtml(vid.duration || '01:00')}</span>
+            </div>
+            <h1 class="player-title">${escapeHtml(vid.title)}</h1>
+            <div class="player-meta">@destine11tz • ${Number(vid.views || 0).toLocaleString()} watazamaji • Munge: TZS ${Number(vid.mungeTotal || 0).toLocaleString()}</div>
+          </div>
+        </div>
+        <div class="player-controls">
+          <div style="font-size:12px;color:var(--muted);max-width:250px;">${escapeHtml(vid.desc || '')}</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-gold" onclick="switchTab('kopo')">Munge</button>
+            <button class="btn btn-ghost" onclick="switchTab('wasifu')">Book</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFeed() {
+      renderPlayer();
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const list = state.videos.filter(v => {
+        const matchCat = state.category === 'Zote' || v.category === state.category;
+        const matchQ = !q ||
+          (v.title || '').toLowerCase().includes(q) ||
+          (v.desc || '').toLowerCase().includes(q) ||
+          (v.category || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      document.getElementById('feedCount').textContent = list.length + ' klipu';
+      const grid = document.getElementById('videoGrid');
+      grid.innerHTML = list.map(v => `
+        <div class="video-item ${v.id === state.activeVideoId ? 'active' : ''}" onclick="selectVideo('${v.id}')">
+          <div class="thumb">
+            ${(!state.lowData && v.url && /^https?:\/\//i.test(v.url))
+              ? `<img src="${escapeAttr(v.url)}" alt="" />`
+              : `<span>▶ ${escapeHtml(v.duration || '01:00')}</span>`}
+          </div>
+          <div>
+            <div class="v-title">${escapeHtml(v.title)}</div>
+            <div class="v-sub">${escapeHtml(v.category)} • @destine11tz</div>
+            <div class="v-stats">${Number(v.views || 0).toLocaleString()} views • Munge TZS ${Number(v.mungeTotal || 0).toLocaleString()}</div>
+          </div>
+        </div>
+      `).join('') || '<div class="card" style="color:var(--muted);">Hakuna matokeo ya utafutaji.</div>';
+    }
+
+    function sendMunge(amount) {
+      if (state.balance < amount) {
+        showToast('Salio la Kopo halitoshi. Jaza Kopo kwanza.');
+        return;
+      }
+      const fee = Math.max(1, Math.round(amount * PLATFORM_FEE_RATE));
+      const net = amount - fee;
+
+      state.balance -= amount;
+      state.directorFeeTotal += fee;
+      state.creatorNetTotal += net;
+
+      const vid = getActiveVideo();
+      if (vid) vid.mungeTotal = (vid.mungeTotal || 0) + amount;
+
+      state.transactions.unshift({
+        label: `Munge TZS ${amount} (Ada ${fee}, Msanii ${net})`,
+        amount: -amount,
+        type: 'out'
+      });
+
+      saveState();
+      renderAll();
+      showToast(`Munge TZS ${amount} umetumwa! Ada ya mkurugenzi: TZS ${fee}.`);
+    }
+
+    function topUpKopo() {
+      const input = document.getElementById('topupInput');
+      const val = Number(input.value);
+      if (!val || val < 100) {
+        showToast('Weka kiasi kuanzia TZS 100.');
+        return;
+      }
+      state.balance += val;
+      state.transactions.unshift({ label: 'Kujaza Kopo', amount: val, type: 'in' });
+      input.value = '';
+      saveState();
+      renderAll();
+      showToast(`Kopo limejazwa TZS ${val.toLocaleString()}.`);
+    }
+
+    function addVideo(e) {
+      e.preventDefault();
+      const title = document.getElementById('vTitle').value.trim();
+      const category = document.getElementById('vCat').value;
+      const duration = document.getElementById('vDuration').value.trim() || '01:00';
+      const url = document.getElementById('vUrl').value.trim();
+      const desc = document.getElementById('vDesc').value.trim();
+      if (!title) return;
+
+      const newVid = {
+        id: 'v_' + Date.now(),
+        title,
+        category,
+        duration,
+        url,
+        desc,
+        views: 1,
+        mungeTotal: 0
+      };
+      state.videos.unshift(newVid);
+      state.activeVideoId = newVid.id;
+      saveState();
+      e.target.reset();
+      document.getElementById('vDuration').value = '01:45';
+      switchTab('home');
+      showToast('Klipu imehifadhiwa kwenye SimbaFeed.');
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const item = {
+        type: document.getElementById('bType').value,
+        name: document.getElementById('bName').value.trim(),
+        note: document.getElementById('bNote').value.trim()
+      };
+      state.bookings.unshift(item);
+      saveState();
+      e.target.reset();
+      renderBookings();
+      showToast('Ombi limehifadhiwa kwenye Direct Desk.');
+    }
+
+    function renderBookings() {
+      const box = document.getElementById('bookingList');
+      box.innerHTML = state.bookings.map(b => `
+        <div class="tx-item">
+          <div>
+            <strong>${escapeHtml(b.type)}</strong> — ${escapeHtml(b.name)}
+            <div class="v-sub">${escapeHtml(b.note)}</div>
+          </div>
+          <span class="badge">Imepokelewa</span>
+        </div>
+      `).join('') || '<div class="v-sub">Hakuna maombi ya booking bado.</div>';
+    }
+
+    function renderKopo() {
+      document.getElementById('kopoBalance').textContent = Number(state.balance || 0).toLocaleString();
+      document.getElementById('directorFeeTotal').textContent = 'TZS ' + Number(state.directorFeeTotal || 0).toLocaleString();
+      document.getElementById('creatorNetTotal').textContent = 'TZS ' + Number(state.creatorNetTotal || 0).toLocaleString();
+
+      document.getElementById('txList').innerHTML = state.transactions.slice(0, 12).map(t => `
+        <div class="tx-item">
+          <span>${escapeHtml(t.label)}</span>
+          <strong style="color:${t.amount >= 0 ? '#86EFAC' : '#FCA5A5'};">${t.amount >= 0 ? '+' : ''}TZS ${Number(t.amount).toLocaleString()}</strong>
+        </div>
+      `).join('');
+    }
+
+    function renderWasifu() {
+      const totalMunge = state.videos.reduce((s, v) => s + (Number(v.mungeTotal) || 0), 0);
+      document.getElementById('statVideos').textContent = state.videos.length;
+      document.getElementById('statMunge').textContent = 'TZS ' + totalMunge.toLocaleString();
+      renderBookings();
+    }
+
+    function renderAll() {
+      renderLowDataBtn();
+      renderFeed();
+      renderKopo();
+      renderWasifu();
+    }
+
+    function refreshApp() {
+      state = loadState();
+      renderAll();
+      showToast('SimbaFeed imesasishwa.');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function escapeAttr(s) {
+      return escapeHtml(s);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
+```
